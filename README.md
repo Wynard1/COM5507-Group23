@@ -1,8 +1,8 @@
 本仓库包含：  
-数据爬取：Data Collection.py  
+数据爬取脚本：Data Collection.py  
 爬取结果示例：Comment sample.csv  
 完整爬取结果：Comment_uncleaned.xlsx  
-数据清洗：Data Clean.py  
+数据清洗脚本：Data Clean.py  
 完整清洗后数据：Comment_cleaned.xlsx  
 dify打标签工作流：AI Comment Classifier.yml  
 打完标签后的数据：Comment_tagged.xlsx  
