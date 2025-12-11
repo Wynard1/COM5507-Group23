@@ -5,7 +5,7 @@
 完整清洗后数据：  
 dify打标签工作流：AI Comment Classifier.yml  
 打完标签后的数据：  
-实验视频（部分加速）：Demo video  
+实验视频（部分加速）：Demo video.mp4  
   
 【说明】：  
 1、在爬取->清洗->打标签中间，会通过excel做一些数据格式的调整；  
