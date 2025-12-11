@@ -1,0 +1,413 @@
+app:
+  description: 针对每一条的评论数据进行一级和二级的分类
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: AI视频舆情分类器
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.16@77274df8fe2632cac66bfd153fcc75aa5e96abbe92b5c611b8984ad9f4cd4457
+kind: app
+version: 0.2.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: if-else
+      id: 1733819447292-source-1733819803210-target
+      source: '1733819447292'
+      sourceHandle: source
+      target: '1733819803210'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: end
+      id: 1733819803210-true-1733804802029-target
+      source: '1733819803210'
+      sourceHandle: 'true'
+      target: '1733804802029'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: template-transform
+      id: 1733819803210-false-1733819864035-target
+      source: '1733819803210'
+      sourceHandle: 'false'
+      target: '1733819864035'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: template-transform
+        targetType: end
+      id: 1733819864035-source-1733819853404-target
+      source: '1733819864035'
+      sourceHandle: source
+      target: '1733819853404'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: llm
+      id: 1733804784931-source-1733819447292-target
+      source: '1733804784931'
+      sourceHandle: source
+      target: '1733819447292'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 1733804775894-source-1733804784931-target
+      selected: false
+      source: '1733804775894'
+      sourceHandle: source
+      target: '1733804784931'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: bvid
+          max_length: 48
+          options: []
+          required: false
+          type: text-input
+          variable: bvid
+        - label: uname
+          max_length: 256
+          options: []
+          required: false
+          type: text-input
+          variable: uname
+        - label: time
+          max_length: 256
+          options: []
+          required: false
+          type: text-input
+          variable: time
+        - label: message
+          max_length: 10000000
+          options: []
+          required: false
+          type: paragraph
+          variable: message
+        - label: like
+          max_length: 48
+          options: []
+          required: false
+          type: number
+          variable: like
+        - label: rpid
+          max_length: 48
+          options: []
+          required: false
+          type: number
+          variable: rpid
+      height: 220
+      id: '1733804775894'
+      position:
+        x: -95.73386378407497
+        y: 71.71619512201997
+      positionAbsolute:
+        x: -95.73386378407497
+        y: 71.71619512201997
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params: {}
+          mode: chat
+          name: GLM-4-Flash
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 8fcebd7c-a543-4139-b6e8-41aab881150c
+          role: system
+          text: "```xml\n<instructions>\n背景：\nTopic：以B站《央视新闻频道首次在新闻素材中使用 ai创作的片段》这一视频为例，探究公众对于ai生成新闻内容的接受程度，对视频评论进行分析，研究公众态度以及影响因素\n\
+            \n你的任务是：\n1. 阅读每条用户评论，理解评论者的意图、情感和关注点。  \n2. 基于以下参考分类，从“一级分类”和“二级分类”中选择最合适的标签：\
+            \  \n   - **若评论中同时包含多个关注点**，请以评论者最主要的意图或情绪为优先依据进行分类。  \n   - **若评论内容主题高度无关（无关程度大于80%）**，请归类为“无关”。\
+            \  \n3. 按以下格式输出分类结果：  \n   - JSON格式，包含字段 `\"一级分类\"` 和 `\"二级分类\"`。  \n\
+            4. 请注意，输出中不应包含任何XML标签。\n### 分类参考（请严格参照以下分类标准）：\n1. 正面态度：明确支持/赞扬AI生成新闻，认可其价值（如效率、创新、技术进步）\n\
+            \   - 技术层面：关注AI技术本身（如生成质量、技术成熟度、创新突破）\n   - 真实性/准确性：担忧或认可内容的事实核查、信息无误性\n\
+            \   - 伦理/合规：涉及版权、隐私、算法偏见、媒体责任等伦理问题\n   - 效率/成本：强调AI提升新闻生产效率、降低成本的优势\n\
+            \   - 就业影响：担心AI替代新闻从业者（记者、编辑）\n   - 创意/人文关怀：认为新闻需要人文温度，AI缺乏情感/创意\n   -\
+            \ 应用场景：讨论AI适合/不适合的新闻类型（如快讯、深度报道）\n   - 权威背书：因“央视使用”而认可，信任官方背书的影响\n\n\n\
+            ---\n\n2. 负面态度：明确反对/担忧AI生成新闻，指出问题（如真实性、伦理、替代人工）\n   - 技术层面：关注AI技术本身（如生成质量、技术成熟度、创新突破）\n\
+            \   - 真实性/准确性：担忧或认可内容的事实核查、信息无误性\n   - 伦理/合规：涉及版权、隐私、算法偏见、媒体责任等伦理问题\n\
+            \   - 效率/成本：强调AI提升新闻生产效率、降低成本的优势\n   - 就业影响：担心AI替代新闻从业者（记者、编辑）\n   - 创意/人文关怀：认为新闻需要人文温度，AI缺乏情感/创意\n\
+            \   - 应用场景：讨论AI适合/不适合的新闻类型（如快讯、深度报道）\n   - 权威背书：因“央视使用”而认可，信任官方背书的影响\n\
+            \n---\n\n3. 中立态度：无明确倾向，仅陈述事实、提问或客观描述现象\n   - 技术层面：关注AI技术本身（如生成质量、技术成熟度、创新突破）\n\
+            \   - 真实性/准确性：担忧或认可内容的事实核查、信息无误性\n   - 伦理/合规：涉及版权、隐私、算法偏见、媒体责任等伦理问题\n\
+            \   - 效率/成本：强调AI提升新闻生产效率、降低成本的优势\n   - 就业影响：担心AI替代新闻从业者（记者、编辑）\n   - 创意/人文关怀：认为新闻需要人文温度，AI缺乏情感/创意\n\
+            \   - 应用场景：讨论AI适合/不适合的新闻类型（如快讯、深度报道）\n   - 权威背书：因“央视使用”而认可，信任官方背书的影响\n\
+            \n---\n\n4. 混合态度：同时包含正面和负面观点（如“效率高但担心失真”）\n   - 技术层面：关注AI技术本身（如生成质量、技术成熟度、创新突破）\n\
+            \   - 真实性/准确性：担忧或认可内容的事实核查、信息无误性\n   - 伦理/合规：涉及版权、隐私、算法偏见、媒体责任等伦理问题\n\
+            \   - 效率/成本：强调AI提升新闻生产效率、降低成本的优势\n   - 就业影响：担心AI替代新闻从业者（记者、编辑）\n   - 创意/人文关怀：认为新闻需要人文温度，AI缺乏情感/创意\n\
+            \   - 应用场景：讨论AI适合/不适合的新闻类型（如快讯、深度报道）\n   - 权威背书：因“央视使用”而认可，信任官方背书的影响\n\
+            \n5.   - 无关内容：纯粹的表情，以及无关本视频的内容（无意义内容）\n     - 无关内容：纯粹的表情，以及无关本视频的内容（无意义内容）\n\
+            \n---\n\n4. 请注意，输出中不应包含任何XML标签。\n5. 如果评论有潜在的讽刺、复杂情绪或模糊点，请尽量结合语境准确判断，避免误分类。\n\
+            \n---\n\n### 示例（examples）：\n<example>\n<comment>AI生成新闻的效率也太高了，快讯类内容完全能胜任，技术进步太明显了！</comment>\n\
+            <output>{\"一级分类\": \"正面态度\", \"二级分类\": \"效率/成本\"}</output>\n</example>\n\
+            \n<example>\n<comment>央视都在用AI生成新闻，官方背书的肯定靠谱，我挺认可这种形式的。</comment>\n<output>{\"\
+            一级分类\": \"正面态度\", \"二级分类\": \"权威背书\"}</output>\n</example>\n\n<example>\n\
+            <example>\n<comment>AI写的新闻缺乏人文关怀，深度报道还是得靠记者的实地采访和情感共鸣。</comment>\n<output>{\"\
+            一级分类\": \"负面态度\", \"二级分类\": \"创意/人文关怀\"}</output>\n</example>\n\n<example>\n\
+            <comment>AI生成新闻总担心信息不准确，事实核查环节好像还不够完善。</comment>\n<output>{\"一级分类\": \"\
+            负面态度\", \"二级分类\": \"真实性/准确性\"}</output>\n</example>\n\n<example>\n<comment>目前AI生成新闻的应用场景主要集中在快讯，深度报道还很少见。</comment>\n\
+            <output>{\"一级分类\": \"中立态度\", \"二级分类\": \"应用场景\"}</output>\n</example>\n\
+            \n<example>\n<comment>AI生成新闻会不会涉及版权问题？算法会不会有偏见倾向？</comment>\n<output>{\"\
+            一级分类\": \"中立态度\", \"二级分类\": \"伦理/合规\"}</output>\n</example>\n\n<example>\n\
+            <comment>AI提升新闻生产效率是事实，但也担心会让不少编辑面临失业风险。</comment>\n<output>{\"一级分类\"\
+            : \"混合态度\", \"二级分类\": \"就业影响\"}</output>\n</example>\n\n<example>\n<comment>AI生成新闻的技术越来越成熟，不过内容的真实性还是得打个问号。</comment>\n\
+            <output>{\"一级分类\": \"混合态度\", \"二级分类\": \"真实性/准确性\"}</output>\n</example>\n\
+            \n<example>\n<comment>现在连新闻都能AI生成了，以后记者是不是都要被替代了？</comment>\n<output>{\"\
+            一级分类\": \"负面态度\", \"二级分类\": \"就业影响\"}</output>\n</example>\n\n<example>\n\
+            <comment>AI生成的新闻在版权归属上很模糊，这算不算侵犯原创者权益？</comment>\n<output>{\"一级分类\": \"\
+            负面态度\", \"二级分类\": \"伦理/合规\"}</output>\n</example>\n\n<example>\n<comment>AI生成新闻又快又省钱，就是少了点记者的独特视角和情感表达。</comment>\n\
+            <output>{\"一级分类\": \"混合态度\", \"二级分类\": \"创意/人文关怀\"}</output>\n</example>\n\
+            \n<example>\n<comment>AI生成新闻的技术到底达到什么水平了？成熟度够不够支撑大规模应用？</comment>\n<output>{\"\
+            一级分类\": \"中立态度\", \"二级分类\": \"技术层面\"}</output>\n</example>\n\n<example>\n\
+            <comment>哇哈哈哈哈</comment>\n<output>{\"一级分类\": \"无关内容\", \"二级分类\": \"无关内容\"\
+            }</output>\n</example>\n### \n"
+        - id: b41fa10f-eed5-4aeb-bdc2-c3c4e4046f37
+          role: user
+          text: '评论内容为：```{{#1733804775894.message#}}```
+
+            请只给出json格式且只有一个分类'
+        selected: true
+        structured_output_enabled: true
+        title: LLM
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '1733804784931'
+      position:
+        x: 820.0672821173405
+        y: 80.58957293596004
+      positionAbsolute:
+        x: 820.0672821173405
+        y: 80.58957293596004
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1733804784931'
+          - text
+          variable: text
+        selected: false
+        title: 结束
+        type: end
+      height: 90
+      id: '1733804802029'
+      position:
+        x: 1142.399909376728
+        y: 296.4704168356389
+      positionAbsolute:
+        x: 1142.399909376728
+        y: 296.4704168356389
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params: {}
+          mode: chat
+          name: GLM-4-Flash
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: d3c2d67a-f833-4cb5-b7c2-1f04079921c3
+          role: system
+          text: '校验user输入的内容是否包含json，并且格式为
+
+            ```{"一级分类": "xxx", "二级分类": "xxx"}```;
+
+            如果如json格式只有包含唯一一个一级分类和唯一一个二级分类，则输出为`True`
+
+            如果不符合，如最终有多个一级分类和多个二级分类，则输出为`False`
+
+            不允许有其他的任何输出，请严格遵守'
+        - id: 21711555-a104-42b4-a9e9-96b1489adbf5
+          role: user
+          text: 输入的内容：```{{#1733804784931.text#}}```，请判断内容，并且注意必须只输出`True`或`False`而不是其他内容
+        selected: false
+        title: LLM 2
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '1733819447292'
+      position:
+        x: 820.0672821173405
+        y: 234.40887491613933
+      positionAbsolute:
+        x: 820.0672821173405
+        y: 234.40887491613933
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: f7b70899-eb84-44e5-8a2d-01fb334b8e61
+            value: 'True'
+            varType: string
+            variable_selector:
+            - '1733819447292'
+            - text
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        selected: false
+        title: 条件分支
+        type: if-else
+      height: 126
+      id: '1733819803210'
+      position:
+        x: 820.0672821173405
+        y: 398.3054296567119
+      positionAbsolute:
+        x: 820.0672821173405
+        y: 398.3054296567119
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1733819864035'
+          - output
+          variable: text
+        selected: false
+        title: 结束 2
+        type: end
+      height: 90
+      id: '1733819853404'
+      position:
+        x: 1058.418898968699
+        y: 569.4274190619744
+      positionAbsolute:
+        x: 1058.418898968699
+        y: 569.4274190619744
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        template: '```json\n{\"一级分类\": \"未分类\", \"二级分类\": \"未分类\"}\n```'
+        title: 模板转换
+        type: template-transform
+        variables: []
+      height: 54
+      id: '1733819864035'
+      position:
+        x: 1142.399909376728
+        y: 444.9005759066174
+      positionAbsolute:
+        x: 1142.399909376728
+        y: 444.9005759066174
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 473.54451560345933
+      y: 176.6219831985146
+      zoom: 0.7888765864339751
