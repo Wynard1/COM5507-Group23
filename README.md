@@ -1,6 +1,6 @@
 本仓库包含：  
 数据爬取：Data Collection.py  
-爬取结果示例：  
+爬取结果示例：Comment sample.csv  
 数据清洗：Data Clean.py  
 完整清洗后数据：  
 dify打标签工作流：AI Comment Classifier.yml  
